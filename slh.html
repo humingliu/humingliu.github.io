@@ -9,7 +9,24 @@
 <title>商陆花 · 正在跳转</title>
 <script>
 const path = location.pathname.replace(/^\/slh\.html(?=\/|$)/, '') || '/';
-location.replace('https://ebn77l-ip-115-236-28-2-free.tunnelmole.net' + path + location.search + location.hash);
+// Pages 构建期间可能仍返回旧 HTML。只读取 main 上的最新地址，绝不执行远端脚本。
+(async () => {
+  let target = 'https://ebn77l-ip-115-236-28-2-free.tunnelmole.net';
+  const controller = new AbortController();
+  const timer = setTimeout(() => controller.abort(), 2500);
+  try {
+    const response = await fetch('https://api.github.com/repos/humingliu/humingliu.github.io/contents/slh.html?ref=main&t=' + Date.now(), {
+      headers: { Accept: 'application/vnd.github.raw+json' },
+      signal: controller.signal, cache: 'no-store', credentials: 'omit',
+    });
+    if (response.ok) {
+      const match = (await response.text()).match(/let target = '(https:\/\/[a-z0-9-]+\.tunnelmole\.net)';/);
+      if (match) target = match[1];
+    }
+  } catch { /* 网络异常或限流时使用页面内地址 */ }
+  finally { clearTimeout(timer); }
+  location.replace(target + path + location.search + location.hash);
+})();
 </script>
-<meta http-equiv="refresh" content="2;url=https://ebn77l-ip-115-236-28-2-free.tunnelmole.net/">
+<noscript><meta http-equiv="refresh" content="2;url=https://ebn77l-ip-115-236-28-2-free.tunnelmole.net/"></noscript>
 </head><body><p>正在打开商陆花…</p><a href="https://ebn77l-ip-115-236-28-2-free.tunnelmole.net/">点击进入商陆花</a></body></html>

@@ -13,10 +13,10 @@ a{display:block;overflow-wrap:anywhere;padding:10px 0}
 </style>
 </head><body>
 <p id="message" role="status">正在打开商陆花…</p><nav hidden></nav>
-<noscript><a href="https://axbc3e-ip-115-236-28-2-free.tunnelmole.net/">点击进入商陆花</a></noscript>
+<noscript><a href="https://slh.humingliu.loc.cc/">点击进入商陆花</a></noscript>
 <script>
 let target = 'https://axbc3e-ip-115-236-28-2-free.tunnelmole.net';
-const embedded = {"generatedAt":1798605852000,"targets":["https://axbc3e-ip-115-236-28-2-free.tunnelmole.net","https://of5ccr-ip-115-236-28-2-free.tunnelmole.net","https://bkycjo-ip-115-236-28-2-free.tunnelmole.net","https://ebn77l-ip-115-236-28-2-free.tunnelmole.net"]};
+const embedded = {"primary":"https://slh.humingliu.loc.cc","generatedAt":1798606348000,"targets":["https://axbc3e-ip-115-236-28-2-free.tunnelmole.net","https://of5ccr-ip-115-236-28-2-free.tunnelmole.net","https://bkycjo-ip-115-236-28-2-free.tunnelmole.net","https://ebn77l-ip-115-236-28-2-free.tunnelmole.net"]};
 const suffix = (location.pathname.replace(/^\/slh\.html(?=\/|$)/, '') || '/') + location.search + location.hash;
 const valid = url => typeof url === 'string' && /^https:\/\/[a-z0-9-]+\.tunnelmole\.net$/.test(url);
 const sources = [
@@ -49,7 +49,7 @@ function parseList(text, api) {
 let latest = embedded;
 const nav = document.querySelector('nav');
 function show(urls) {
-  nav.replaceChildren(...urls.map(url => {
+  nav.replaceChildren(...[embedded.primary, ...urls].map(url => {
     const a = document.createElement('a');
     a.href = url + suffix;
     a.textContent = url;
@@ -69,6 +69,7 @@ async function refresh() {
       text => JSON.parse(text)?.data?.status === 'up'));
     return probes.get(url);
   }
+  if (await probe(embedded.primary)) return location.replace(embedded.primary + suffix);
   latest.targets.forEach(probe);
   const lists = await Promise.all(sources.map(async (source,i) => {
     const list = await read(source + start, 2500, text => parseList(text,i === 0));
